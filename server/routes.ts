@@ -164,19 +164,136 @@ ${formData.fullName}`;
     }
   });
 
-  // Stripe payment endpoints would be added here when Stripe keys are provided
-  // For now, we'll add placeholder endpoints
-  
+  // Stripe payment endpoints
   app.post("/api/create-payment-intent", async (req, res) => {
-    res.status(501).json({ 
-      message: "Payment system not configured. Please set STRIPE_SECRET_KEY environment variable." 
-    });
+    try {
+      // Check if Stripe is configured
+      if (!process.env.STRIPE_SECRET_KEY) {
+        return res.status(501).json({ 
+          message: "Payment system not configured. Please set STRIPE_SECRET_KEY environment variable." 
+        });
+      }
+
+      const Stripe = require('stripe');
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+
+      const { plan, amount } = req.body;
+
+      // Create payment intent
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(amount * 100), // Convert to cents
+        currency: 'usd',
+        metadata: {
+          plan: plan || 'single-template'
+        }
+      });
+
+      res.json({
+        clientSecret: paymentIntent.client_secret,
+        paymentIntentId: paymentIntent.id
+      });
+
+    } catch (error) {
+      console.error("Stripe payment intent error:", error);
+      res.status(500).json({ 
+        message: "Failed to create payment intent. Please try again." 
+      });
+    }
   });
 
   app.post("/api/create-subscription", async (req, res) => {
-    res.status(501).json({ 
-      message: "Subscription system not configured. Please set STRIPE_SECRET_KEY environment variable." 
-    });
+    try {
+      // Check if Stripe is configured
+      if (!process.env.STRIPE_SECRET_KEY) {
+        return res.status(501).json({ 
+          message: "Subscription system not configured. Please set STRIPE_SECRET_KEY environment variable." 
+        });
+      }
+
+      const Stripe = require('stripe');
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+
+      const { email, name } = req.body;
+
+      // Create customer
+      const customer = await stripe.customers.create({
+        email: email,
+        name: name
+      });
+
+      // Create subscription (requires a price ID to be configured)
+      const priceId = process.env.STRIPE_PRICE_ID || 'price_1234567890'; // This should be set in environment
+
+      const subscription = await stripe.subscriptions.create({
+        customer: customer.id,
+        items: [{ price: priceId }],
+        payment_behavior: 'default_incomplete',
+        expand: ['latest_invoice.payment_intent']
+      });
+
+      res.json({
+        subscriptionId: subscription.id,
+        clientSecret: subscription.latest_invoice.payment_intent.client_secret
+      });
+
+    } catch (error) {
+      console.error("Stripe subscription error:", error);
+      res.status(500).json({ 
+        message: "Failed to create subscription. Please try again." 
+      });
+    }
+  });
+
+  // Webhook endpoint for Stripe events
+  app.post("/api/webhooks/stripe", async (req, res) => {
+    try {
+      if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) {
+        return res.status(501).json({ message: "Stripe not configured" });
+      }
+
+      const Stripe = require('stripe');
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+
+      const sig = req.headers['stripe-signature'];
+      let event;
+
+      try {
+        event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
+      } catch (err: any) {
+        console.error('Webhook signature verification failed:', err.message);
+        return res.status(400).send(`Webhook Error: ${err.message}`);
+      }
+
+      // Handle different event types
+      switch (event.type) {
+        case 'payment_intent.succeeded':
+          const paymentIntent = event.data.object;
+          console.log('Payment succeeded:', paymentIntent.id);
+          // Here you would update user's premium status in your database
+          break;
+        
+        case 'customer.subscription.created':
+        case 'customer.subscription.updated':
+          const subscription = event.data.object;
+          console.log('Subscription event:', subscription.id, subscription.status);
+          // Update user's subscription status
+          break;
+        
+        case 'customer.subscription.deleted':
+          const deletedSubscription = event.data.object;
+          console.log('Subscription cancelled:', deletedSubscription.id);
+          // Remove user's premium access
+          break;
+        
+        default:
+          console.log(`Unhandled event type ${event.type}`);
+      }
+
+      res.json({ received: true });
+    } catch (error) {
+      console.error("Webhook error:", error);
+      res.status(500).json({ message: "Webhook processing failed" });
+    }
   });
 
   const httpServer = createServer(app);
