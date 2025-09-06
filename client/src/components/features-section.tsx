@@ -47,7 +47,7 @@ export default function FeaturesSection() {
           {features.map((feature, index) => (
             <Card
               key={index}
-              className="shadow-lg border border-border hover:shadow-xl transition-all duration-200"
+              className={`shadow-lg border border-border card-hover animate-fade-in-up stagger-${index + 1}`}
               data-testid={`feature-card-${index}`}
             >
               <CardContent className="p-6">

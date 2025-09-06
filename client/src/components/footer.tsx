@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { AdSenseFooterBanner } from "./adsense-banner";
 
 export default function Footer() {
   return (
@@ -89,10 +90,17 @@ export default function Footer() {
           </div>
         </div>
         
-        <div className="border-t border-border mt-8 pt-8 text-center">
-          <p className="text-muted-foreground text-sm">
-            &copy; 2024 AI Resume Generator. All rights reserved.
-          </p>
+        <div className="border-t border-border mt-8 pt-8">
+          {/* AdSense Footer Banner */}
+          <div className="mb-6">
+            <AdSenseFooterBanner />
+          </div>
+          
+          <div className="text-center">
+            <p className="text-muted-foreground text-sm">
+              &copy; 2024 AI Resume Generator. All rights reserved.
+            </p>
+          </div>
         </div>
       </div>
     </footer>

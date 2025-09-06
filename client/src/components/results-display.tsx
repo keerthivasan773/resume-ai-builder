@@ -6,6 +6,8 @@ import { FileText, Mail, Download, Edit, Crown } from "lucide-react";
 import { generatePDF } from "@/lib/pdf-generator";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
+import RichTextEditor from "./rich-text-editor";
+import { AdSenseResultsBanner } from "./adsense-banner";
 
 interface ResultsDisplayProps {
   resume: string;
@@ -15,11 +17,17 @@ interface ResultsDisplayProps {
 export default function ResultsDisplay({ resume, coverLetter }: ResultsDisplayProps) {
   const { toast } = useToast();
   const [isDownloading, setIsDownloading] = useState(false);
+  const [editableResume, setEditableResume] = useState(resume);
+  const [editableCoverLetter, setEditableCoverLetter] = useState(coverLetter);
+  const [editsUsed, setEditsUsed] = useState(0);
+  const [showEditor, setShowEditor] = useState(false);
+  const maxFreeEdits = 3;
+  const isPremium = false; // This would come from user context in a real app
 
   const handleDownloadPDF = async () => {
     setIsDownloading(true);
     try {
-      await generatePDF(resume, "resume");
+      await generatePDF(editableResume, "resume");
       toast({
         title: "Download Started",
         description: "Your resume PDF is being downloaded.",
@@ -35,10 +43,20 @@ export default function ResultsDisplay({ resume, coverLetter }: ResultsDisplayPr
     }
   };
 
+  const handleResumeEdit = (newContent: string) => {
+    setEditableResume(newContent);
+    setEditsUsed(prev => prev + 1);
+  };
+
+  const handleCoverLetterEdit = (newContent: string) => {
+    setEditableCoverLetter(newContent);
+    setEditsUsed(prev => prev + 1);
+  };
+
   const handleDownloadCoverLetter = async () => {
     setIsDownloading(true);
     try {
-      await generatePDF(coverLetter, "cover-letter");
+      await generatePDF(editableCoverLetter, "cover-letter");
       toast({
         title: "Download Started",
         description: "Your cover letter PDF is being downloaded.",
@@ -62,68 +80,31 @@ export default function ResultsDisplay({ resume, coverLetter }: ResultsDisplayPr
           <p className="text-muted-foreground text-lg">AI-generated resume and cover letter tailored to your experience</p>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-8">
-          {/* Resume Result */}
-          <Card className="shadow-lg border border-border">
-            <div className="p-6 border-b border-border">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-semibold text-foreground flex items-center">
-                  <FileText className="w-5 h-5 mr-2 text-primary" />
-                  Professional Resume
-                </h3>
-                <div className="flex space-x-2">
-                  <Button variant="ghost" size="sm" data-testid="button-edit-resume">
-                    <Edit className="w-4 h-4" />
-                  </Button>
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    onClick={handleDownloadPDF}
-                    disabled={isDownloading}
-                    data-testid="button-download-resume"
-                  >
-                    <Download className="w-4 h-4" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-            <CardContent className="p-6 max-h-96 overflow-y-auto">
-              <div className="prose prose-sm max-w-none text-sm whitespace-pre-wrap" data-testid="resume-content">
-                {resume}
-              </div>
-            </CardContent>
-          </Card>
+        <div className="space-y-8">
+          {/* Rich Text Editor for Resume */}
+          <RichTextEditor
+            content={editableResume}
+            title="Professional Resume"
+            onChange={handleResumeEdit}
+            editsUsed={editsUsed}
+            maxFreeEdits={maxFreeEdits}
+            isPremium={isPremium}
+          />
 
-          {/* Cover Letter Result */}
-          <Card className="shadow-lg border border-border">
-            <div className="p-6 border-b border-border">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-semibold text-foreground flex items-center">
-                  <Mail className="w-5 h-5 mr-2 text-primary" />
-                  Cover Letter
-                </h3>
-                <div className="flex space-x-2">
-                  <Button variant="ghost" size="sm" data-testid="button-edit-cover-letter">
-                    <Edit className="w-4 h-4" />
-                  </Button>
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    onClick={handleDownloadCoverLetter}
-                    disabled={isDownloading}
-                    data-testid="button-download-cover-letter"
-                  >
-                    <Download className="w-4 h-4" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-            <CardContent className="p-6 max-h-96 overflow-y-auto">
-              <div className="prose prose-sm max-w-none text-sm whitespace-pre-wrap" data-testid="cover-letter-content">
-                {coverLetter}
-              </div>
-            </CardContent>
-          </Card>
+          {/* AdSense Banner */}
+          <div className="flex justify-center">
+            <AdSenseResultsBanner />
+          </div>
+
+          {/* Rich Text Editor for Cover Letter */}
+          <RichTextEditor
+            content={editableCoverLetter}
+            title="Cover Letter"
+            onChange={handleCoverLetterEdit}
+            editsUsed={editsUsed}
+            maxFreeEdits={maxFreeEdits}
+            isPremium={isPremium}
+          />
         </div>
 
         {/* Action Buttons */}

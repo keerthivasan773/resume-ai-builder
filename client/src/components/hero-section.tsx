@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Star, CheckCircle, Play } from "lucide-react";
+import { AdSenseLandingBanner } from "./adsense-banner";
 
 export default function HeroSection() {
   const scrollToForm = () => {
@@ -12,7 +13,7 @@ export default function HeroSection() {
         <div className="text-center">
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground mb-6 animate-fade-in-up">
             Create Professional Resumes with{" "}
-            <span className="text-primary">AI Power</span>
+            <span className="text-gradient">AI Power</span>
           </h1>
           <p className="text-xl text-muted-foreground mb-8 max-w-3xl mx-auto">
             Get hired 2x faster with our AI-powered resume builder. Create ATS-friendly resumes and cover letters in minutes with professional templates and intelligent suggestions.
@@ -38,7 +39,7 @@ export default function HeroSection() {
             <Button
               onClick={scrollToForm}
               size="lg"
-              className="bg-primary text-primary-foreground px-8 py-4 text-lg font-semibold hover:bg-primary/90 transition-all duration-200 shadow-lg hover:shadow-xl"
+              className="bg-primary text-primary-foreground px-8 py-4 text-lg font-semibold hover:bg-primary/90 transition-all duration-200 shadow-lg hover:shadow-xl button-glow animate-pulse-slow"
               data-testid="start-building-button"
             >
               <i className="fas fa-magic mr-2"></i>
@@ -65,6 +66,11 @@ export default function HeroSection() {
               <div className="text-2xl font-bold text-muted-foreground">Apple</div>
               <div className="text-2xl font-bold text-muted-foreground">Meta</div>
             </div>
+          </div>
+
+          {/* AdSense Banner */}
+          <div className="mt-12">
+            <AdSenseLandingBanner />
           </div>
         </div>
       </div>

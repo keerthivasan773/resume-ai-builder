@@ -49,7 +49,7 @@ export default function TemplatesSection() {
           {(templates || []).map((template: any) => (
             <Card
               key={template.id}
-              className="shadow-lg border border-border overflow-hidden hover:shadow-xl transition-all duration-200"
+              className="shadow-lg border border-border overflow-hidden hover-lift animate-scale-in"
               data-testid={`template-card-${template.id}`}
             >
               <div className="aspect-[4/5] overflow-hidden">
