@@ -1,0 +1,69 @@
+Build me a complete full-stack React + Tailwind website called
+“AI Resume & Cover Letter Maker”.
+
+Requirements:
+
+1. Landing Page:
+   - Simple header with the title “AI Resume Generator”
+   - Short description of the app
+   - A “Start Now” button that scrolls to the form
+
+2. Form Page:
+   - Collect user details:
+     • Full Name (text input)
+     • Job Title (text input)
+     • Skills (textarea, comma-separated)
+     • Work Experience (textarea)
+     • Education (textarea)
+   - Submit button: “Generate Resume”
+   - Form should be centered with Tailwind styles:
+     • White card, rounded-xl, shadow-lg, padding
+     • Blue primary button with hover effects
+
+3. AI Integration:
+   - On submit, send collected data to Hugging Face Inference API
+   - Use model: mistralai/Mistral-7B-Instruct-v0.2
+   - Prompt example:
+     “Generate a professional resume and a cover letter with the following details:
+      Name: {Name}, Job Title: {Job Title}, Skills: {Skills}, 
+      Experience: {Experience}, Education: {Education}”
+   - Hugging Face API should return text.
+   - Display the AI-generated resume and cover letter in a styled result box.
+
+4. PDF Export:
+   - Add a “Download Resume as PDF” button
+   - Use react-pdf or jsPDF to convert the AI output into a nicely formatted PDF
+   - Include one free template (basic modern style)
+
+5. Premium Templates:
+   - Offer 2–3 extra resume templates (creative, elegant, minimal)
+   - Users can preview templates, but downloading them requires payment
+
+6. Payment System:
+   - Integrate Stripe Checkout for payments
+   - Price: $5 for single template OR $9.99/month for unlimited access
+   - After successful payment, allow access to premium templates
+
+7. User Accounts (optional for MVP):
+   - Allow users to create free accounts with email + password
+   - Store user data and purchase history in Supabase (free tier)
+
+8. Deployment:
+   - Structure code cleanly so it can be deployed easily on Vercel
+   - Add instructions in README.md for deploying
+   - Use environment variables for Hugging Face API key and Stripe secret key
+
+9. Styling:
+   - Responsive design with Tailwind
+   - Mobile-friendly form and results
+   - Clean, modern fonts and spacing
+
+Deliverables:
+- Full React code with components (Landing, Form, Result, PDF export, Payments)
+- Tailwind already configured
+- Stripe integration boilerplate
+- Hugging Face API call with placeholder for API key
+- A README.md file with setup + deploy instructions (Replit and Vercel)
+
+Make sure the project runs directly in Replit’s React environment,
+and is production-ready for deployment on Vercel.
